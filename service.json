@@ -1,0 +1,10 @@
+{
+  "ui": true,
+  "prepare": "zx_tray_prepare",
+  "native": {
+    "sources": ["linux.c"],
+    "packages": ["gio-2.0", "gdk-pixbuf-2.0"]
+  },
+  "android": {"sources": ["android.c"]},
+  "web": null
+}

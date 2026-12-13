@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "name": "ziran/tray",
+  "description": "Show a status icon with a menu in the desktop notification area and hide the window to it.",
+  "entries": {"tray": {"source": "tray.ts", "kind": "library"}},
+  "dependencies": {},
+  "hosts": {"service": "service.json", "link_service": true, "include": ["commands.h"]}
+}
