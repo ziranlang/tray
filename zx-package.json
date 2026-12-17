@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "imageFormat": "ZX04",
+  "imageFormat": "ZX01",
   "name": "ziran/tray",
   "license": "BSD-3-Clause",
   "description": "Show a status icon with a menu in the desktop notification area and hide the window to it.",
