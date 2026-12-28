@@ -61,3 +61,12 @@ appears after a StatusNotifierWatcher accepts it and returns when the panel
 restarts. Window visibility uses the X11 host. Android has no notification
 area: capabilities report false and requests are unsupported. Browser builds
 have no provider.
+
+Windows reuses the shared C client for validation and event decoding. The UI
+thread uses the [Win32 notification area](https://learn.microsoft.com/en-us/windows/win32/shell/notification-area)
+and native popup menus without a separate framework. Supply a packaged PNG.
+The Shell limits tooltip text to 127 UTF-16 units. Passive status removes the
+icon. Active and attention publish it. Explorer restart republishes it.
+
+Run `sh test-windows.sh` with MinGW, Wine and Xvfb. An optional Windows path
+to a PNG exercises image loading on replacement.

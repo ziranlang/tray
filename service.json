@@ -5,6 +5,7 @@
     "sources": ["linux.c"],
     "packages": ["gio-2.0", "gdk-pixbuf-2.0"]
   },
+  "windows": {"sources": ["windows.c"]},
   "android": {"sources": ["android.c"]},
   "web": null
 }
