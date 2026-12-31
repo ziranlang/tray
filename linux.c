@@ -137,7 +137,8 @@ typedef struct {
   char *id;
 } Activation;
 
-typedef struct {
+typedef struct Tray {
+  struct Tray *secondary;
   ZxRuntime *runtime;
   GMutex lock;
   GCond ready_signal;
@@ -952,6 +953,9 @@ static ZxValue drain(Tray *tray) {
   return zx_array(r, reply, 2);
 }
 
+static Tray *create_tray(ZxRuntime *r);
+static void dispose(void *data);
+
 static ZxValue call(ZxRuntime *r, void *data, ZxValue request) {
   Tray *tray = data;
   if (request.type != ZX_ARRAY || request.heap->length != 3) {
@@ -969,6 +973,22 @@ static ZxValue call(ZxRuntime *r, void *data, ZxValue request) {
     g_free(address);
     return zx_number(bits);
   }
+  case TRAY_SECONDARY_SHOW:
+    if (!tray->secondary) {
+      tray->secondary = create_tray(r);
+    }
+    return show(tray->secondary, args[2]);
+  case TRAY_SECONDARY_EVENTS:
+    if (!tray->secondary) {
+      return status(r, "unavailable", "No secondary indicator");
+    }
+    return drain(tray->secondary);
+  case TRAY_SECONDARY_HIDE:
+    if (tray->secondary) {
+      dispose(tray->secondary);
+    }
+    tray->secondary = NULL;
+    return status(r, NULL, NULL);
   case TRAY_SHOW:
     return show(tray, args[2]);
   case TRAY_HIDE:
@@ -994,6 +1014,9 @@ static ZxValue call(ZxRuntime *r, void *data, ZxValue request) {
 
 static void dispose(void *data) {
   Tray *tray = data;
+  if (tray->secondary) {
+    dispose(tray->secondary);
+  }
   stop(tray);
   clear_published(&tray->state);
   for (guint i = 0; i < tray->events->len; i++) {
@@ -1007,8 +1030,7 @@ static void dispose(void *data) {
   g_free(tray);
 }
 
-void zx_tray_prepare(ZxRuntime *r, void *platform) {
-  (void)platform;
+static Tray *create_tray(ZxRuntime *r) {
   Tray *tray = g_new0(Tray, 1);
   if (pipe2(tray->pipe, O_CLOEXEC | O_NONBLOCK) != 0) {
     g_free(tray);
@@ -1019,5 +1041,10 @@ void zx_tray_prepare(ZxRuntime *r, void *platform) {
   tray->events = g_array_new(FALSE, FALSE, sizeof(Activation));
   g_mutex_init(&tray->lock);
   g_cond_init(&tray->ready_signal);
-  zx_register_value_service(r, "tray", call, tray, dispose);
+  return tray;
+}
+
+void zx_tray_prepare(ZxRuntime *r, void *platform) {
+  (void)platform;
+  zx_register_value_service(r, "tray", call, create_tray(r), dispose);
 }

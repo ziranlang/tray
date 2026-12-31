@@ -4,6 +4,9 @@ import {
   tray_events,
   tray_hide,
   tray_show,
+  tray_secondary_show,
+  tray_secondary_hide,
+  tray_secondary_events,
   tray_window
 } from "./client.c";
 
@@ -47,3 +50,8 @@ export const setWindowVisible = tray_window as (
   visible: boolean
 ) => { ok: true } | TrayError;
 export const trayCapabilities = tray_capabilities as () => TrayCapabilities;
+
+/** Independent Linux status item with its own menu and activation queue. */
+export const showSecondaryTray = tray_secondary_show as typeof showTray;
+export const hideSecondaryTray = tray_secondary_hide as typeof hideTray;
+export const secondaryTrayEvents = tray_secondary_events as typeof trayEvents;

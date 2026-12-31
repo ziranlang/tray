@@ -173,7 +173,7 @@ zx_value tray_capabilities(void) {
   return result;
 }
 
-zx_value tray_show(zx_value indicator) {
+static zx_value publish(zx_value indicator, int command) {
   if (!object(indicator)) {
     return failure("invalid", "Expected a tray indicator");
   }
@@ -222,7 +222,20 @@ zx_value tray_show(zx_value indicator) {
   zxv_set(payload, zxv_number(3), zxv_number(state));
   zxv_set(payload, zxv_number(4), resource);
   zxv_set(payload, zxv_number(5), items);
-  return reply_failure(call(TRAY_SHOW, payload), "Invalid tray response");
+  return reply_failure(call(command, payload), "Invalid tray response");
+}
+
+zx_value tray_show(zx_value indicator) {
+  return publish(indicator, TRAY_SHOW);
+}
+
+zx_value tray_secondary_show(zx_value indicator) {
+  return publish(indicator, TRAY_SECONDARY_SHOW);
+}
+
+zx_value tray_secondary_hide(void) {
+  return reply_failure(call(TRAY_SECONDARY_HIDE, zxv_undefined()),
+                       "Invalid tray response");
 }
 
 zx_value tray_hide(void) {
@@ -236,8 +249,8 @@ zx_value tray_window(zx_value visible) {
   return reply_failure(call(TRAY_WINDOW_VISIBLE, visible), "Invalid window response");
 }
 
-zx_value tray_events(void) {
-  zx_value reply = call(TRAY_EVENTS, zxv_undefined());
+static zx_value read_events(int command) {
+  zx_value reply = call(command, zxv_undefined());
   if (absent(reply)) {
     return failure("unsupported", "The tray is not supported on this host");
   }
@@ -274,4 +287,12 @@ zx_value tray_events(void) {
   zxv_set(result, zxv_string("visible"), zxv_get(reply, zxv_number(0)));
   zxv_set(result, zxv_string("events"), events);
   return result;
+}
+
+zx_value tray_events(void) {
+  return read_events(TRAY_EVENTS);
+}
+
+zx_value tray_secondary_events(void) {
+  return read_events(TRAY_SECONDARY_EVENTS);
 }

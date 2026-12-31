@@ -32,7 +32,10 @@ typedef enum {
   TRAY_SHOW,
   TRAY_HIDE,
   TRAY_EVENTS,
-  TRAY_WINDOW_VISIBLE
+  TRAY_WINDOW_VISIBLE,
+  TRAY_SECONDARY_SHOW,
+  TRAY_SECONDARY_HIDE,
+  TRAY_SECONDARY_EVENTS
 } TrayCommand;
 
 /* The version 1 service takes [version, command, payload]. SHOW carries
